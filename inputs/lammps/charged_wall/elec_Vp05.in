@@ -1,0 +1,107 @@
+# ============================================================
+# LAMMPS - Potencial electroquimico V = 0.5 V
+# Metodo: carga superficial fija en Pt
+# Replica del run original + carga electrostatica
+# Compatible: LAMMPS compilado con ELECTRODE (~/lammps_local/bin/lmp)
+# ============================================================
+units           real
+atom_style      full
+boundary        p p p
+
+# bond/angle ANTES de read_data
+bond_style      harmonic
+angle_style     harmonic
+
+read_data       equilibrated.lammps
+
+pair_style      hybrid/overlay lj/cut/tip4p/long 1 2 1 1 0.1546 12.0 eam/alloy
+pair_coeff      * * eam/alloy Pt_Zhou04.eam.alloy NULL NULL Pt NULL NULL NULL NULL
+pair_coeff  1 1 lj/cut/tip4p/long 0.18520 3.15890
+pair_coeff  1 2 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  1 3 lj/cut/tip4p/long 0.25040 2.85000
+pair_coeff  1 4 lj/cut/tip4p/long 0.18520 3.15890
+pair_coeff  1 5 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  1 6 lj/cut/tip4p/long 0.19730 3.15615
+pair_coeff  1 7 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  2 2 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  2 3 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  2 4 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  2 5 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  2 6 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  2 7 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  3 4 lj/cut/tip4p/long 0.25040 2.85000
+pair_coeff  3 5 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  3 6 lj/cut/tip4p/long 0.25040 2.85000
+pair_coeff  3 7 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  4 4 lj/cut/tip4p/long 0.18520 3.15890
+pair_coeff  4 5 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  4 6 lj/cut/tip4p/long 0.19730 3.15615
+pair_coeff  4 7 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  5 5 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  5 6 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  5 7 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  6 6 lj/cut/tip4p/long 0.21000 3.15340
+pair_coeff  6 7 lj/cut/tip4p/long 0.00000 1.00000
+pair_coeff  7 7 lj/cut/tip4p/long 0.00000 1.00000
+kspace_style    pppm/tip4p 1.0e-5
+
+bond_coeff      1 0.0 0.9572
+bond_coeff      2 0.0 0.9800
+angle_coeff     1 0.0 104.52
+angle_coeff     2 0.0 113.00
+
+fix             SHAKE all shake 1.0e-4 20 0 b 1 2 a 1 2
+
+group           Pt      type 3
+group           water   type 1 2
+group           h3o_O   type 4
+group           oh_O    type 6
+group           mobile  type 1 2 4 5 6 7
+
+# ---------- Tubo rigido ----------
+fix             freeze_Pt Pt setforce 0.0 0.0 0.0
+velocity        Pt set 0.0 0.0 0.0 units box
+
+# ---------- Potencial electroquimico V = 0.5 V ----------
+# Carga superficial fija: q_Pt = 0.002132 e por atomo
+# Equivalente a potencial aplicado de 0.5 V sobre la superficie de Pt
+set             group Pt charge 0.002132
+
+# ---------- Minimizacion ----------
+minimize        1.0e-4 1.0e-6 1000 10000
+
+# ---------- Re-equilibracion 20 ps ----------
+velocity        mobile create 300.0 54321 dist gaussian rot yes mom yes
+fix             NVT_pre mobile nvt temp 300.0 300.0 50.0
+timestep        0.5
+thermo          2000
+thermo_style    custom step temp press ke pe
+run             40000
+unfix           NVT_pre
+
+# ---------- Produccion 5 ns ----------
+fix             NVT mobile nvt temp 300.0 300.0 100.0
+timestep        2.0
+reset_timestep  0
+thermo          1000
+thermo_style    custom step temp press etotal ke pe
+restart         1000000 Vp05_a.restart Vp05_b.restart
+dump            traj all custom 1000 traj_Vp05.lammpstrj id type mol x y z
+dump_modify     traj sort id
+compute         msd_w  water msd com yes
+compute         msd_h  h3o_O msd com yes
+compute         msd_o  oh_O  msd com yes
+fix             out_msd all ave/time 1 500 500 c_msd_w[4] c_msd_h[4] c_msd_o[4] &
+                file msd_Vp05.dat &
+                title1 "# Step MSD_H2O MSD_H3O+ MSD_OH-"
+compute         cz all chunk/atom bin/1d z lower 1.0 units box
+fix             dens_z all ave/chunk 10 100 1000 cz density/number &
+                file density_Vp05.dat
+compute         vz_h3o h3o_O reduce ave vz
+compute         vz_oh  oh_O  reduce ave vz
+fix             out_vcm all ave/time 1 500 500 c_vz_h3o c_vz_oh &
+                file vcm_Vp05.dat &
+                title1 "# Step Vz_H3O+ Vz_OH-"
+run             2500000
+write_restart   Vp05_final.restart
+write_data      Vp05_final.lammps

@@ -1,0 +1,74 @@
+# ============================================================
+# LAMMPS - ReaxFF - Pt-DWNT 15 capas + agua
+# Sistema : 6775 atomos | 1=Pt  2=O  3=H
+# Potencial: ffield.reax.PtOH (Singh, PRB 87, 104114, 2013)
+# LAMMPS 20230802 - Serafin
+# Sin minimize (bug fmt en 20230802) - equilibracion escalonada
+# ============================================================
+
+units           real
+atom_style      charge
+boundary        p p p
+
+read_data       reaxff_dedup.lammps
+
+# --- Potencial ReaxFF ---
+pair_style      reaxff NULL
+pair_coeff      * * ffield.reax.PtOH Pt O H
+
+# --- Equilibrado de cargas QEq ---
+fix             QEq all qeq/reaxff 1 0.0 10.0 1.0e-6 reaxff
+
+# --- Grupos ---
+group           Pt     type 1
+group           mobile type 2 3
+
+# --- Pt rigido ---
+fix             freeze Pt setforce 0.0 0.0 0.0
+velocity        Pt set 0.0 0.0 0.0 units box
+
+# ============================================================
+# 1) Equilibracion suave - calentamiento 10K -> 300K (10 ps)
+# ============================================================
+velocity        mobile create 10.0 11111 dist gaussian rot yes mom yes loop geom
+fix             NVT_heat mobile nvt temp 10.0 300.0 50.0
+timestep        0.25
+thermo          1000
+thermo_style    custom step temp press ke pe etotal
+run             40000
+unfix           NVT_heat
+
+# ============================================================
+# 2) Equilibracion NVT 300K - 20 ps
+# ============================================================
+fix             NVT_eq mobile nvt temp 300.0 300.0 100.0
+timestep        0.5
+thermo          2000
+thermo_style    custom step temp press ke pe etotal
+run             40000
+unfix           NVT_eq
+
+# ============================================================
+# 3) Produccion NVT - 500 ps
+# ============================================================
+reset_timestep  0
+fix             NVT mobile nvt temp 300.0 300.0 100.0
+thermo          5000
+thermo_style    custom step temp press ke pe etotal
+
+restart         200000 reaxff_15l_a.restart reaxff_15l_b.restart
+
+dump            traj all custom 1000 traj_reaxff_15l.lammpstrj id type q x y z
+dump_modify     traj sort id
+
+compute         msd_O mobile msd com yes
+fix             out_msd all ave/time 1 5000 5000 c_msd_O[4] file msd_reaxff_15l.dat title1 "# Step MSD_O[A^2]"
+
+compute         cz all chunk/atom bin/1d z lower 1.0 units box
+fix             dens all ave/chunk 10 100 1000 cz density/number file density_reaxff_15l.dat
+
+run             1000000
+
+write_restart   reaxff_15l_final.restart
+write_data      reaxff_15l_final.lammps
+

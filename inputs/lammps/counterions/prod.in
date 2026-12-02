@@ -1,0 +1,33 @@
+# ============================================================
+# Produccion 5 ns: lmp -var SYS acido -var REP 1 -in prod.in
+# Mismo protocolo que las replicas TIP4P/2005 del paper (NVT 300 K, 2 fs, Pt congelado)
+# ============================================================
+variable        SEED equal 11111*${REP}+${REP}
+units           real
+atom_style      full
+boundary        p p p
+read_restart    equil_${SYS}.restart
+include         ff_contraiones.inc
+velocity        Pt set 0.0 0.0 0.0 units box
+velocity        mobile create 300.0 ${SEED} dist gaussian rot yes
+
+# re-equilibracion corta con la nueva semilla (10 ps)
+fix             NVT_pre mobile nvt temp 300.0 300.0 50.0
+timestep        0.5
+thermo          1000
+thermo_style    custom step temp c_Tmob press etotal ke pe
+run             20000
+unfix           NVT_pre
+
+fix             NVT mobile nvt temp 300.0 300.0 100.0
+timestep        2.0
+reset_timestep  0
+restart         250000 ${SYS}_r${REP}_a.restart ${SYS}_r${REP}_b.restart
+# trayectoria solo de O del agua, O de H3O+/OH- y Na+/Cl- cada 2 ps (archivo pequeno, listo para analisis)
+dump            traj salida custom 1000 traj_${SYS}_r${REP}.lammpstrj id type mol x y z ix iy iz
+dump_modify     traj sort id
+compute         msd_w  water msd com yes
+fix             out_msd all ave/time 1 500 500 c_msd_w[4] file msd_${SYS}_r${REP}.dat
+run             2500000
+write_restart   ${SYS}_r${REP}_final.restart
+write_data      ${SYS}_r${REP}_final.lammps

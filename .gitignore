@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.lammpstrj
+*.dcd
+*.restart
+log.lammps
+.DS_Store

@@ -1,0 +1,17 @@
+# Continua la produccion con Pt congelado desde un restart, hasta el paso 900000.
+# Uso: lmp -in restart_PtFijo.in -var rst restart_PtFijo.500000.bin
+units           real
+atom_style      full
+boundary        p p p
+read_restart    ${rst}
+special_bonds   lj/coul 0.0 0.0 0.5
+fix             DRUDE all drude C N N N D
+
+include         common_ff.inc
+
+timestep        0.5
+dump            trajO O_atoms custom 2000 traj_O_PtFijo.lammpstrj id type xu yu zu
+dump_modify     trajO sort id append yes
+restart         100000 restart_PtFijo.*.bin
+run             900000 upto
+write_restart   restart_PtFijo.final

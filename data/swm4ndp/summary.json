@@ -1,0 +1,56 @@
+{
+  "n_frames": 294,
+  "dt_frame_ps": 1.0,
+  "Lz_A": 69.571,
+  "axis_xy": [
+    34.857416566799245,
+    34.859053851796304
+  ],
+  "R_inner_mean_A": 23.96309351532227,
+  "diffusion": {
+    "H2O": {
+      "n_molecules": 3130,
+      "D_z": 11.52308553544134,
+      "R2_z": 0.9998982386051318,
+      "D_3D_naive": 9.888451459326857,
+      "R2_3D": 0.9998173633862532,
+      "D_xy_short_time": 10.773181460442682,
+      "fit_window_ps": [
+        29.3,
+        146.5
+      ],
+      "MSD_xy_plateau_A2": 93.36075633037733
+    }
+  },
+  "radial": {
+    "water_first_peak_r_A": 18.875,
+    "contact_layer_inner_r_A": 17.875,
+    "first_min_after_peak_r_A": 22.125,
+    "core_water_density_rel_bulk": 0.9968284425689443
+  },
+  "axial_density_fft": {
+    "whole channel": {
+      "dominant_period_A": 2.4000000000000004,
+      "relative_amplitude": 0.061496372184484706
+    },
+    "contact layer": {
+      "dominant_period_A": 2.4000000000000004,
+      "relative_amplitude": 0.2309353972635084
+    }
+  },
+  "ion_contact": {},
+  "layer_resolved_Dz_H2O": {
+    "contact layer": {
+      "D_z": 12.497580538888789,
+      "R2": 0.9996964005854366,
+      "n_molecule_windows": 11234,
+      "window_ps": 19.0
+    },
+    "core": {
+      "D_z": 11.596487215351795,
+      "R2": 0.999759157372413,
+      "n_molecule_windows": 21539,
+      "window_ps": 19.0
+    }
+  }
+}

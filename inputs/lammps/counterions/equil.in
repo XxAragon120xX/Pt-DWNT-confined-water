@@ -1,0 +1,31 @@
+# ============================================================
+# Equilibracion: lmp -var SYS acido -in equil.in   (o -var SYS basico)
+# Lee PtDWNT_${SYS}.lammps y escribe equil_${SYS}.restart / .lammps
+# ============================================================
+units           real
+atom_style      full
+boundary        p p p
+read_data       PtDWNT_${SYS}.lammps
+include         ff_contraiones.inc
+
+thermo          500
+thermo_style    custom step temp c_Tmob press pe ke
+# 1) minimizacion (los contraiones ocupan sitios de moleculas de agua)
+min_style       cg
+minimize        1.0e-4 1.0e-6 2000 20000
+reset_timestep  0
+
+velocity        Pt set 0.0 0.0 0.0 units box
+velocity        mobile create 300.0 24680 dist gaussian rot yes
+# 2) 25 ps a 0.5 fs, termostato fuerte
+fix             NVT mobile nvt temp 300.0 300.0 50.0
+timestep        0.5
+run             50000
+unfix           NVT
+# 3) 200 ps a 2 fs (igual que la produccion)
+fix             NVT mobile nvt temp 300.0 300.0 100.0
+timestep        2.0
+run             100000
+
+write_restart   equil_${SYS}.restart
+write_data      equil_${SYS}.lammps

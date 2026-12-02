@@ -1,0 +1,63 @@
+# ============================================================
+# Agua SWM4-NDP en BULK: referencia para la corrida confinada (prod_PtFijo.in)
+# Mismo campo de fuerza, mismo termostato (langevin/drude 300 K/100 fs; 1 K/20 fs),
+# mismo integrador (rigid/nve/small) y timestep. 1000 moleculas, caja de 31.07 A.
+# Equilibrado 46 ps + produccion de 1 ns (hasta el paso 2100000)
+# ============================================================
+units           real
+atom_style      full
+boundary        p p p
+bond_style      harmonic
+angle_style     harmonic
+
+read_data       swm4ndp_bulk_1000.lammps extra/special/per/atom 2
+special_bonds   lj/coul 0.0 0.0 0.5
+fix             DRUDE all drude C N N N D
+
+bond_coeff      1 0.0   0.9572
+bond_coeff      2 0.0   0.24034
+bond_coeff      3 500.0 0.0
+angle_coeff     1 0.0   104.52
+
+pair_style      lj/cut/coul/long 12.0
+kspace_style    pppm 1.0e-4
+pair_coeff      * * 0.0 1.0
+pair_coeff      1 1 0.210939 3.183950
+
+neighbor        3.0 bin
+comm_modify     vel yes
+neigh_modify    every 1 delay 0 check yes
+
+group           water_atoms type 1 2 4
+group           drude_p     type 5
+group           O_atoms     type 1
+
+fix             DTDIR all drude/transform/direct
+velocity        water_atoms create 300.0 12345 dist gaussian loop geom
+velocity        drude_p create 1.0 67890 dist gaussian loop geom
+fix             DTINV all drude/transform/inverse
+unfix           DTDIR
+unfix           DTINV
+
+compute         T_DRUDE all temp/drude
+fix             LANG all langevin/drude 300.0 100.0 12345 1.0 20.0 54321
+fix             RIGID_W water_atoms rigid/nve/small molecule
+fix             NVE_DRUDE drude_p nve
+
+compute         msd_O O_atoms msd com yes
+thermo          1000
+thermo_style    custom step c_T_DRUDE[1] c_T_DRUDE[2] pe etotal press density c_msd_O[4]
+
+# ---------- equilibrado ----------
+timestep        0.1
+run             10000
+timestep        0.5
+run             90000
+write_restart   restart_bulkSWM4.equil
+
+# ---------- produccion ----------
+dump            trajO O_atoms custom 2000 traj_O_bulkSWM4.lammpstrj id type xu yu zu
+dump_modify     trajO sort id
+restart         200000 restart_bulkSWM4_a.bin restart_bulkSWM4_b.bin
+run             2100000 upto
+write_restart   restart_bulkSWM4.final

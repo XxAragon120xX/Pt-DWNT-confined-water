@@ -1,0 +1,21 @@
+# ============================================================
+# Continuacion si el trabajo se corta por tiempo:
+#   lmp -var SYS acido -var REP 1 -var RST acido_r1_a.restart -in cont.in
+# (usa el restart MAS RECIENTE de los dos: ls -lt *_r1_*.restart)
+# ============================================================
+units           real
+atom_style      full
+boundary        p p p
+read_restart    ${RST}
+include         ff_contraiones.inc
+velocity        Pt set 0.0 0.0 0.0 units box
+fix             NVT mobile nvt temp 300.0 300.0 100.0
+timestep        2.0
+thermo          1000
+thermo_style    custom step temp c_Tmob press etotal ke pe
+restart         250000 ${SYS}_r${REP}_a.restart ${SYS}_r${REP}_b.restart
+dump            traj salida custom 1000 traj_${SYS}_r${REP}_cont.lammpstrj id type mol x y z ix iy iz
+dump_modify     traj sort id
+run             2500000 upto
+write_restart   ${SYS}_r${REP}_final.restart
+write_data      ${SYS}_r${REP}_final.lammps

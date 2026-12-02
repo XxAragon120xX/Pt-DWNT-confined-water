@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use these data or scripts, please cite the paper and this repository."
+title: "Structure and Ion Transport in DFT-Optimized Platinum Double-Walled Nanotubes: data and scripts"
+version: 1.0.0
+date-released: 2026-12-02
+license: MIT
+repository-code: "https://github.com/XxAragon120xX/Pt-DWNT-confined-water"
+type: software
+authors:
+  - family-names: "Aragon Giraldo"
+    given-names: "Daniel"
+    affiliation: "Universidad del Quindío, Armenia, Colombia"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+  - family-names: "Villa"
+    given-names: "Cristian C."
+    affiliation: "Universidad del Quindío, Armenia, Colombia"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+  - family-names: "Cappellari"
+    given-names: "Paula S."
+    affiliation: "IITEMA-CONICET, Universidad Nacional de Río Cuarto, Argentina"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+keywords:
+  - platinum nanotube
+  - confined water
+  - molecular dynamics
+  - DFT
+  - ion transport
+  - LAMMPS
+  - Quantum ESPRESSO
+preferred-citation:
+  type: article
+  title: "Structure and Ion Transport in DFT-Optimized Platinum Double-Walled Nanotubes"
+  journal: "The Journal of Physical Chemistry C"
+  status: submitted
+  authors:
+    - family-names: "Aragon Giraldo"
+      given-names: "Daniel"
+    - family-names: "Villa"
+      given-names: "Cristian C."
+    - family-names: "Cappellari"
+      given-names: "Paula S."

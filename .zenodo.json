@@ -1,0 +1,33 @@
+{
+  "title": "Structure and Ion Transport in DFT-Optimized Platinum Double-Walled Nanotubes: data and scripts",
+  "upload_type": "dataset",
+  "description": "<p>Input files (Quantum ESPRESSO and LAMMPS), structures, processed data and Python analysis scripts for the paper <em>Structure and Ion Transport in DFT-Optimized Platinum Double-Walled Nanotubes</em> (submitted to The Journal of Physical Chemistry C). The repository covers the DFT relaxation of a platinum double-walled nanotube and molecular dynamics of confined water (TIP4P/2005, SWM4-NDP, ReaxFF) with neutral, acidic (H3O+/Cl-) and basic (Na+/OH-) electrolytes. Raw trajectories are not included.</p>",
+  "creators": [
+    {
+      "name": "Aragon Giraldo, Daniel",
+      "affiliation": "Universidad del Quindío"
+    },
+    {
+      "name": "Villa, Cristian C.",
+      "affiliation": "Universidad del Quindío"
+    },
+    {
+      "name": "Cappellari, Paula S.",
+      "affiliation": "IITEMA-CONICET, Universidad Nacional de Río Cuarto"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "platinum nanotube",
+    "confined water",
+    "molecular dynamics",
+    "DFT",
+    "ion transport",
+    "LAMMPS",
+    "Quantum ESPRESSO",
+    "SWM4-NDP",
+    "TIP4P/2005",
+    "ReaxFF"
+  ]
+}

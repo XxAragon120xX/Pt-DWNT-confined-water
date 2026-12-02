@@ -1,0 +1,43 @@
+# ============================================================
+# SWM4-NDP + Pt-DWNT con el Pt CONGELADO (comparable con TIP4P/2005)
+# Equilibrado 46 ps + produccion hasta el paso 900000 (~400 ps)
+# Si el job se corta, continuar con restart_PtFijo.in
+# ============================================================
+units           real
+atom_style      full
+boundary        p p p
+bond_style      harmonic
+angle_style     harmonic
+
+read_data       swm4ndp_water_pt_drude_fixed.lammps extra/special/per/atom 2
+special_bonds   lj/coul 0.0 0.0 0.5
+fix             DRUDE all drude C N N N D
+
+bond_coeff      1 0.0   0.9572
+bond_coeff      2 0.0   0.24034
+bond_coeff      3 500.0 0.0
+angle_coeff     1 0.0   104.52
+
+include         common_ff.inc
+
+# velocidades solo para el agua y los Drudes
+fix             DTDIR all drude/transform/direct
+velocity        water_atoms create 300.0 12345 dist gaussian loop geom
+velocity        drude_p create 1.0 67890 dist gaussian loop geom
+fix             DTINV all drude/transform/inverse
+unfix           DTDIR
+unfix           DTINV
+
+# ---------- equilibrado ----------
+timestep        0.1
+run             10000
+timestep        0.5
+run             90000
+write_restart   restart_PtFijo.equil
+
+# ---------- produccion ----------
+dump            trajO O_atoms custom 2000 traj_O_PtFijo.lammpstrj id type xu yu zu
+dump_modify     trajO sort id append yes
+restart         100000 restart_PtFijo.*.bin
+run             900000 upto
+write_restart   restart_PtFijo.final
