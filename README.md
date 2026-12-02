@@ -2,7 +2,7 @@
 
 Input files, structures, processed data and analysis scripts for the paper
 
-> D. Aragon Giraldo, C. C. Villa, P. S. Cappellari. *Structure and Ion Transport in DFT-Optimized Platinum Double-Walled Nanotubes* (submitted to *The Journal of Physical Chemistry C*).
+> D. Aragon Giraldo, C. C. Villa, P. S. Cappellari.
 
 ![Visual abstract](figures/visual_abstract.png)
 
